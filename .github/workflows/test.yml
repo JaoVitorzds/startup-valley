@@ -16,10 +16,24 @@ jobs:
       - run: sh setup.sh
       - run: npm run doctor
       - run: npm run check
+      - run: npm run lint
+      - run: node assets/src/check.ts
       - run: npm test
       - run: npm run integration
       - run: npm run verify:backup
       - run: docker compose config --quiet
       - if: always()
         run: node scripts/setup.mjs stop
-
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: curl -fsS --retry 25 --retry-all-errors --retry-delay 3 http://127.0.0.1:2567/ready
+      - run: docker compose restart game
+      - run: curl -fsS --retry 25 --retry-all-errors --retry-delay 3 http://127.0.0.1:2567/ready
+      - if: failure()
+        run: docker compose logs --tail=60
+      - if: always()
+        run: docker compose down
