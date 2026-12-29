@@ -37,3 +37,24 @@ jobs:
         run: docker compose logs --tail=60
       - if: always()
         run: docker compose down
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'JaoVitorzds/startup-valley'
+    needs: [local, compose]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: startup-valley-render
+    steps:
+      - name: Publicar somente a revisão aprovada mais recente
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "A branch já tem uma revisão mais nova."
+            exit 0
+          fi
+          test -n "$DEPLOY_HOOK"
+          curl --proto '=https' --fail --silent --show-error --max-time 40 \
+            -X POST -o /dev/null "${DEPLOY_HOOK}&ref=${GITHUB_SHA}"
