@@ -1,0 +1,785 @@
+{
+  "file": "sprites-aca44f0e55f248ba.png",
+  "digest": "aca44f0e55f248ba2ccf3e038bd27a317d7142a7fc7eda28b494d571d254b143",
+  "width": 1024,
+  "height": 932,
+  "margin": 2,
+  "frames": {
+    "posto-0": {
+      "x": 2,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-1": {
+      "x": 134,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-2": {
+      "x": 266,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-3": {
+      "x": 398,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "cama-0": {
+      "x": 530,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "cama-1": {
+      "x": 662,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "cama-2": {
+      "x": 794,
+      "y": 2,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "cama-3": {
+      "x": 2,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-0-frente": {
+      "x": 134,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-0-fundo": {
+      "x": 266,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-1-frente": {
+      "x": 398,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-1-fundo": {
+      "x": 530,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-2-frente": {
+      "x": 662,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-2-fundo": {
+      "x": 794,
+      "y": 134,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-3-frente": {
+      "x": 2,
+      "y": 266,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "posto-3-fundo": {
+      "x": 134,
+      "y": 266,
+      "w": 128,
+      "h": 128,
+      "anchorX": 64,
+      "anchorY": 88
+    },
+    "estante-0": {
+      "x": 266,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "estante-1": {
+      "x": 366,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "estante-2": {
+      "x": 466,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "estante-3": {
+      "x": 566,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "mural-0": {
+      "x": 666,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "mural-1": {
+      "x": 766,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "mural-2": {
+      "x": 866,
+      "y": 266,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "mural-3": {
+      "x": 2,
+      "y": 398,
+      "w": 96,
+      "h": 128,
+      "anchorX": 48,
+      "anchorY": 96
+    },
+    "painel": {
+      "x": 102,
+      "y": 398,
+      "w": 112,
+      "h": 124,
+      "anchorX": 56,
+      "anchorY": 124
+    },
+    "arcade-0": {
+      "x": 218,
+      "y": 398,
+      "w": 64,
+      "h": 124,
+      "anchorX": 32,
+      "anchorY": 100
+    },
+    "arcade-1": {
+      "x": 286,
+      "y": 398,
+      "w": 64,
+      "h": 124,
+      "anchorX": 32,
+      "anchorY": 100
+    },
+    "arcade-2": {
+      "x": 354,
+      "y": 398,
+      "w": 64,
+      "h": 124,
+      "anchorX": 32,
+      "anchorY": 100
+    },
+    "arcade-3": {
+      "x": 422,
+      "y": 398,
+      "w": 64,
+      "h": 124,
+      "anchorX": 32,
+      "anchorY": 100
+    },
+    "cafe-0": {
+      "x": 490,
+      "y": 398,
+      "w": 96,
+      "h": 120,
+      "anchorX": 48,
+      "anchorY": 88
+    },
+    "cafe-1": {
+      "x": 590,
+      "y": 398,
+      "w": 96,
+      "h": 120,
+      "anchorX": 48,
+      "anchorY": 88
+    },
+    "cafe-2": {
+      "x": 690,
+      "y": 398,
+      "w": 96,
+      "h": 120,
+      "anchorX": 48,
+      "anchorY": 88
+    },
+    "cafe-3": {
+      "x": 790,
+      "y": 398,
+      "w": 96,
+      "h": 120,
+      "anchorX": 48,
+      "anchorY": 88
+    },
+    "prateleira": {
+      "x": 890,
+      "y": 398,
+      "w": 96,
+      "h": 112,
+      "anchorX": 48,
+      "anchorY": 112
+    },
+    "palmeira-0": {
+      "x": 2,
+      "y": 530,
+      "w": 64,
+      "h": 112,
+      "anchorX": 32,
+      "anchorY": 88
+    },
+    "palmeira-1": {
+      "x": 70,
+      "y": 530,
+      "w": 64,
+      "h": 112,
+      "anchorX": 32,
+      "anchorY": 88
+    },
+    "palmeira-2": {
+      "x": 138,
+      "y": 530,
+      "w": 64,
+      "h": 112,
+      "anchorX": 32,
+      "anchorY": 88
+    },
+    "palmeira-3": {
+      "x": 206,
+      "y": 530,
+      "w": 64,
+      "h": 112,
+      "anchorX": 32,
+      "anchorY": 88
+    },
+    "planta-0": {
+      "x": 274,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "planta-1": {
+      "x": 342,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "planta-2": {
+      "x": 410,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "planta-3": {
+      "x": 478,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "luz-0": {
+      "x": 546,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "luz-1": {
+      "x": 614,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "luz-2": {
+      "x": 682,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "luz-3": {
+      "x": 750,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 80
+    },
+    "rack": {
+      "x": 818,
+      "y": 530,
+      "w": 64,
+      "h": 104,
+      "anchorX": 32,
+      "anchorY": 87
+    },
+    "sofa-0": {
+      "x": 886,
+      "y": 530,
+      "w": 96,
+      "h": 96,
+      "anchorX": 48,
+      "anchorY": 64
+    },
+    "sofa-1": {
+      "x": 2,
+      "y": 646,
+      "w": 96,
+      "h": 96,
+      "anchorX": 48,
+      "anchorY": 64
+    },
+    "sofa-2": {
+      "x": 102,
+      "y": 646,
+      "w": 96,
+      "h": 96,
+      "anchorX": 48,
+      "anchorY": 64
+    },
+    "sofa-3": {
+      "x": 202,
+      "y": 646,
+      "w": 96,
+      "h": 96,
+      "anchorX": 48,
+      "anchorY": 64
+    },
+    "poltrona-0": {
+      "x": 302,
+      "y": 646,
+      "w": 64,
+      "h": 96,
+      "anchorX": 32,
+      "anchorY": 72
+    },
+    "poltrona-1": {
+      "x": 370,
+      "y": 646,
+      "w": 64,
+      "h": 96,
+      "anchorX": 32,
+      "anchorY": 72
+    },
+    "poltrona-2": {
+      "x": 438,
+      "y": 646,
+      "w": 64,
+      "h": 96,
+      "anchorX": 32,
+      "anchorY": 72
+    },
+    "poltrona-3": {
+      "x": 506,
+      "y": 646,
+      "w": 64,
+      "h": 96,
+      "anchorX": 32,
+      "anchorY": 72
+    },
+    "cartaz": {
+      "x": 574,
+      "y": 646,
+      "w": 48,
+      "h": 84,
+      "anchorX": 24,
+      "anchorY": 84
+    },
+    "tapete-0": {
+      "x": 626,
+      "y": 646,
+      "w": 128,
+      "h": 80,
+      "anchorX": 64,
+      "anchorY": 40
+    },
+    "tapete-1": {
+      "x": 758,
+      "y": 646,
+      "w": 128,
+      "h": 80,
+      "anchorX": 64,
+      "anchorY": 40
+    },
+    "tapete-2": {
+      "x": 890,
+      "y": 646,
+      "w": 128,
+      "h": 80,
+      "anchorX": 64,
+      "anchorY": 40
+    },
+    "tapete-3": {
+      "x": 2,
+      "y": 746,
+      "w": 128,
+      "h": 80,
+      "anchorX": 64,
+      "anchorY": 40
+    },
+    "mesa-0": {
+      "x": 134,
+      "y": 746,
+      "w": 96,
+      "h": 80,
+      "anchorX": 48,
+      "anchorY": 48
+    },
+    "mesa-1": {
+      "x": 234,
+      "y": 746,
+      "w": 96,
+      "h": 80,
+      "anchorX": 48,
+      "anchorY": 48
+    },
+    "mesa-2": {
+      "x": 334,
+      "y": 746,
+      "w": 96,
+      "h": 80,
+      "anchorX": 48,
+      "anchorY": 48
+    },
+    "mesa-3": {
+      "x": 434,
+      "y": 746,
+      "w": 96,
+      "h": 80,
+      "anchorX": 48,
+      "anchorY": 48
+    },
+    "samambaia": {
+      "x": 534,
+      "y": 746,
+      "w": 48,
+      "h": 80,
+      "anchorX": 24,
+      "anchorY": 80
+    },
+    "vaso-0": {
+      "x": 586,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "vaso-1": {
+      "x": 654,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "vaso-2": {
+      "x": 722,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "vaso-3": {
+      "x": 790,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "gato-0": {
+      "x": 858,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "gato-1": {
+      "x": 926,
+      "y": 746,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "gato-2": {
+      "x": 2,
+      "y": 830,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "gato-3": {
+      "x": 70,
+      "y": 830,
+      "w": 64,
+      "h": 72,
+      "anchorX": 32,
+      "anchorY": 48
+    },
+    "banco-0": {
+      "x": 138,
+      "y": 830,
+      "w": 64,
+      "h": 64,
+      "anchorX": 32,
+      "anchorY": 40
+    },
+    "banco-1": {
+      "x": 206,
+      "y": 830,
+      "w": 64,
+      "h": 64,
+      "anchorX": 32,
+      "anchorY": 40
+    },
+    "banco-2": {
+      "x": 274,
+      "y": 830,
+      "w": 64,
+      "h": 64,
+      "anchorX": 32,
+      "anchorY": 40
+    },
+    "banco-3": {
+      "x": 342,
+      "y": 830,
+      "w": 64,
+      "h": 64,
+      "anchorX": 32,
+      "anchorY": 40
+    },
+    "pendente": {
+      "x": 410,
+      "y": 830,
+      "w": 40,
+      "h": 64,
+      "anchorX": 20,
+      "anchorY": 64
+    },
+    "cafeteira": {
+      "x": 454,
+      "y": 830,
+      "w": 48,
+      "h": 48,
+      "anchorX": 24,
+      "anchorY": 48
+    },
+    "abajur": {
+      "x": 506,
+      "y": 830,
+      "w": 32,
+      "h": 40,
+      "anchorX": 16,
+      "anchorY": 40
+    },
+    "brilho": {
+      "x": 542,
+      "y": 830,
+      "w": 160,
+      "h": 32,
+      "anchorX": 80,
+      "anchorY": 32
+    },
+    "cachepo": {
+      "x": 706,
+      "y": 830,
+      "w": 32,
+      "h": 32,
+      "anchorX": 16,
+      "anchorY": 32
+    },
+    "vapor": {
+      "x": 742,
+      "y": 830,
+      "w": 96,
+      "h": 24,
+      "anchorX": 48,
+      "anchorY": 24
+    },
+    "folhas": {
+      "x": 842,
+      "y": 830,
+      "w": 96,
+      "h": 24,
+      "anchorX": 48,
+      "anchorY": 24
+    },
+    "livros": {
+      "x": 942,
+      "y": 830,
+      "w": 32,
+      "h": 24,
+      "anchorX": 16,
+      "anchorY": 24
+    },
+    "coin": {
+      "x": 978,
+      "y": 830,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "star": {
+      "x": 2,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "chat": {
+      "x": 30,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "bag": {
+      "x": 58,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "hammer": {
+      "x": 86,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "lift": {
+      "x": 114,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "cup": {
+      "x": 142,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "rocket": {
+      "x": 170,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "leaf": {
+      "x": 198,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "cat": {
+      "x": 226,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "gear": {
+      "x": 254,
+      "y": 906,
+      "w": 24,
+      "h": 24,
+      "anchorX": 12,
+      "anchorY": 24
+    },
+    "caneca": {
+      "x": 282,
+      "y": 906,
+      "w": 24,
+      "h": 16,
+      "anchorX": 12,
+      "anchorY": 16
+    }
+  }
+}

@@ -1,0 +1,52 @@
+name: startup-valley
+services:
+  mongo:
+    image: mongo:8.0.16
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo-data:/data/db
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok===1?0:1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  replica:
+    image: mongo:8.0.16
+    depends_on:
+      mongo: { condition: service_healthy }
+    networks: [storage]
+    command:
+      - mongosh
+      - mongodb://mongo:27017/?directConnection=true
+      - --quiet
+      - --eval
+      - |
+        try { rs.status() }
+        catch (e) {
+          if (e.code !== 94) throw e
+          rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]})
+        }
+        for (let i=0;i<90 && !db.hello().isWritablePrimary;i++) sleep(1000)
+        if (!db.hello().isWritablePrimary) quit(1)
+  game:
+    build: .
+    init: true
+    depends_on:
+      replica: { condition: service_completed_successfully }
+    ports: ["127.0.0.1:${SV_HTTP_PORT:-2567}:2567"]
+    networks: [default, storage]
+    environment:
+      ORIGIN: http://127.0.0.1:${SV_HTTP_PORT:-2567}
+      MONGO_URI: mongodb://mongo:27017/?replicaSet=rs0
+      MONGO_DB: valley
+    volumes:
+      - session-key:/keys
+    command: ["node","--import","tsx","scripts/docker.mjs"]
+networks:
+  storage:
+    internal: true
+volumes:
+  mongo-data:
+  session-key:
+

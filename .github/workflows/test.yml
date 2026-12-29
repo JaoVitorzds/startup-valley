@@ -1,0 +1,25 @@
+name: Startup Valley
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: sh setup.sh
+      - run: sh setup.sh
+      - run: npm run doctor
+      - run: npm run check
+      - run: npm test
+      - run: npm run integration
+      - run: npm run verify:backup
+      - run: docker compose config --quiet
+      - if: always()
+        run: node scripts/setup.mjs stop
+

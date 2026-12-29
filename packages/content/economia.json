@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "currency": "VC",
+  "initial": {"wallet":300, "xp":0,"treasury":0,"reputation":0},
+  "jobs":[
+    {"id":"menu","name":"Cardápio do café","seconds":25,"walletEach":120,"xpEach":20,"treasury":0,"rep":0,"players":1,"minStudio":0,"once":true},
+    {"id":"site","name":"Site da floricultura","seconds":35,"walletEach":100,"xpEach":15,"treasury":0,"rep":0,"players":1,"minStudio":0},
+    {"id":"mapa","name":"Mapa do bairro","seconds":50,"walletEach":135,"xpEach":25,"treasury":0,"rep":0,"players":1,"minStudio":0},
+    {"id":"agenda","name":"Agenda da barbearia","seconds":55,"walletEach":100,"xpEach":25,"treasury":110,"rep":15,"players":1,"minStudio":1},
+    {"id":"dupla","name":"Lançar o app","seconds":70,"walletEach":160,"xpEach":35,"treasury":240,"rep":35,"players":2,"minStudio":1},
+    {"id":"feira","name":"Feira de criadores","seconds":90,"walletEach":170,"xpEach":40,"treasury":240,"rep":30,"players":1,"minStudio":2}
+  ],
+  "home":[
+    {"tier":1,"size":[6,6],"cost":0,"xp":0,"name":"Kitnet"},
+    {"tier":2,"size":[8,8],"cost":450,"xp":60,"name":"Apê com varanda"},
+    {"tier":3,"size":[11,10],"cost":1600,"xp":260,"name":"Loft"}
+  ],
+  "studio":[
+    {"tier":1,"floor":2,"size":[8,7],"cost":0,"rep":0,"staffSlots":1,"name":"Oficina"},
+    {"tier":2,"floor":5,"size":[10,9],"cost":600,"rep":75,"staffSlots":2,"name":"Estúdio"},
+    {"tier":3,"floor":9,"size":[14,11],"cost":2100,"rep":300,"staffSlots":3,"name":"Sede"}
+  ],
+  "staff":[
+    {"id":"nina","name":"Nina","role":"Design","fee":200,"perJob":20,"effect":"treasury","value":60},
+    {"id":"rui","name":"Rui","role":"Desenvolvimento","fee":240,"perJob":15,"effect":"timePercent","value":-20},
+    {"id":"bia","name":"Bia","role":"Produção","fee":260,"perJob":20,"effect":"rep","value":10}
+  ],
+  "items":[
+    ["planta","Costela-de-adão",35,1,1,"floor"],["luz","Luminária",55,1,1,"floor"],
+    ["tapete","Tapete de tear",80,2,2,"rug"],["sofa","Sofá coral",160,2,1,"seat"],
+    ["estante","Estante em arco",120,2,1,"floor"],["cafe","Carrinho de café",180,2,1,"floor"],
+    ["banco","Banqueta",45,1,1,"seat"],["poltrona","Poltrona",95,1,1,"seat"],
+    ["mesa","Mesa de centro",75,2,1,"floor"],["posto","Posto completo",210,2,2,"station"],
+    ["cama","Cama de madeira",110,2,2,"floor"],["vaso","Vaso de barro",40,1,1,"floor"],
+    ["palmeira","Palmeira",100,1,1,"floor"],["arcade","Fliperama",230,1,1,"floor"],
+    ["gato","Almofada do gato",150,1,1,"floor"],["mural","Mural de ideias",140,2,1,"floor"]
+  ]
+}
