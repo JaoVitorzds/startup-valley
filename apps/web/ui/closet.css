@@ -1,0 +1,756 @@
+.cl-shade {
+  position: absolute;
+  inset: 0 0 var(--sv-keyboard, 0px);
+  z-index: 30;
+  background: #24132ad6;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  padding: max(7px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-right))
+    max(7px, env(safe-area-inset-bottom)) max(7px, env(safe-area-inset-left));
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.cl-window {
+  --cl-space: clamp(10px, 1.8vw, 20px);
+  --cl-edge: #be8164;
+  display: flex;
+  flex-direction: column;
+  width: min(882px, 100%);
+  height: min(630px, 100%);
+  padding: 5px 5px 8px;
+  outline: none;
+  filter: drop-shadow(0 8px 0 #190c2770);
+}
+.cl-window canvas {
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.cl-window .sv-icon {
+  pointer-events: none;
+}
+.cl-header,
+.cl-header h2,
+.cl-caption,
+.cl-footer,
+.cl-balance {
+  display: flex;
+  align-items: center;
+}
+.cl-header {
+  padding: 3px 4px 3px var(--cl-space);
+  color: var(--sv-cream);
+  background: var(--sv-teal);
+  border-bottom: 3px solid var(--sv-ink);
+  box-shadow: inset 0 2px #409389;
+  gap: 8px;
+}
+.cl-header h2 {
+  font: 700 clamp(22px, 3vw, 30px) / 1 var(--sv-pixel);
+  gap: 10px;
+  margin-right: auto;
+}
+
+.cl-balance {
+  color: #ffdd85;
+  font-size: 16px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cl-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.15fr);
+  gap: var(--cl-space);
+  padding: var(--cl-space);
+}
+.cl-left,
+.cl-catalog {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.cl-left {
+  gap: 12px;
+}
+.cl-window .cl-name,
+.cl-form label {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+}
+.cl-window .cl-name input,
+.cl-window .cl-form input {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  height: 46px;
+  border: 2px solid #a66456;
+  background: #fff9e9;
+  box-shadow: inset 0 3px #f4d5ad;
+  padding: 5px 10px;
+  font-size: 16px;
+  border-radius: 0;
+}
+.cl-mirror {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 3px solid var(--sv-ink);
+  background: #d9815a;
+}
+.cl-mirror::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 3px #622d433d;
+  pointer-events: none;
+}
+.cl-mirror canvas {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.cl-mirror button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  clip-path: var(--sv-cut);
+  background: var(--sv-ink);
+}
+.cl-mirror button::before {
+  position: absolute;
+  content: "";
+  inset: 2px 2px 4px;
+  clip-path: var(--sv-cut);
+  background: #fff1ce;
+  box-shadow: inset 0 -3px #eeae73;
+}
+.cl-mirror button:hover::before,
+.cl-mirror button:focus-visible::before {
+  background: #ffcf54;
+}
+.cl-before {
+  left: 8px;
+}
+.cl-after {
+  right: 8px;
+}
+.cl-turn i {
+  display: block;
+  position: relative;
+  top: -1px;
+  height: 20px;
+  width: 12px;
+  background: var(--sv-ink);
+  clip-path: polygon(
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0,
+    12px 0,
+    12px 6px,
+    8px 6px,
+    8px 14px,
+    12px 14px,
+    12px 20px,
+    8px 20px,
+    8px 16px,
+    4px 16px,
+    4px 12px,
+    0 12px
+  );
+}
+.cl-after i {
+  transform: rotate(180deg);
+}
+.cl-mirror .cl-shuffle {
+  top: 7px;
+  right: 8px;
+  transform: none;
+}
+.cl-shuffle span {
+  position: relative;
+  width: 23px;
+  height: 23px;
+  background: var(--sv-coral);
+  border: 2px solid var(--sv-ink);
+  box-shadow:
+    0 2px var(--sv-ink),
+    inset 0 -3px #b74943;
+  transform: rotate(-12deg);
+  top: -2px;
+}
+.cl-shuffle span::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  top: 3px;
+  left: 3px;
+  background: white;
+  box-shadow:
+    10px 0 white,
+    5px 5px white,
+    0 10px white,
+    10px 10px white;
+}
+.cl-fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.cl-fields button,
+.cl-options button {
+  background: var(--sv-cream);
+  border: 2px solid var(--cl-edge);
+  box-shadow: inset 0 -3px #f4d2ac;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--sv-ink);
+  padding: 3px 2px 6px;
+}
+.cl-fields button {
+  height: clamp(50px, 8dvh, 65px);
+}
+.cl-fields span {
+  font-size: 13px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.cl-fields canvas,
+.cl-fields .cl-dyes {
+  height: calc(100% - 18px);
+  width: 100%;
+  object-fit: contain;
+}
+.cl-fields .cl-dyes {
+  width: 28px;
+  max-height: 28px;
+  box-shadow: inset 0 0 0 2px var(--sv-ink);
+  background: linear-gradient(90deg, #d95342 33%, #ffbf48 33% 66%, #42b69f 66%);
+  clip-path: var(--sv-cut);
+}
+.cl-options button {
+  padding: 5px;
+  box-shadow: inset 0 -4px #f3d2a7;
+}
+.cl-footer button {
+  min-width: 145px;
+}
+.cl-options button:focus-visible {
+  outline-offset: -5px;
+}
+.cl-header button:focus-visible {
+  outline-color: var(--sv-gold);
+  outline-offset: -4px;
+}
+.cl-fields button:disabled,
+.cl-options button:disabled {
+  opacity: 0.47;
+}
+.cl-fields button[aria-pressed="true"] {
+  border-color: var(--sv-ink);
+  box-shadow: inset 0 -4px #d58032;
+  background: #ffcd61;
+}
+.cl-fields button:not(:disabled):hover,
+.cl-options button:not(:disabled):hover {
+  border-color: var(--sv-teal);
+  background: #ffe2a5;
+}
+.cl-caption {
+  justify-content: space-between;
+  min-height: 46px;
+  gap: 7px;
+  line-height: 1.1;
+}
+.cl-caption h3,
+.cl-form h3,
+.cl-purchase h3 {
+  font: 700 24px / 1 var(--sv-pixel);
+}
+.cl-caption span {
+  text-align: right;
+  color: #73404a;
+  font-size: 14px;
+}
+.cl-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(68px, 10.4dvh, 91px);
+  gap: 7px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b9715b #efba8e;
+  min-height: 0;
+  flex: 1;
+  align-content: start;
+}
+.cl-options button[aria-pressed="true"] {
+  background: #a4ebd1;
+  border-color: var(--sv-teal);
+  box-shadow:
+    inset 0 0 0 2px #4ba997,
+    inset 0 -5px #4ba997;
+}
+.cl-options button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  display: block;
+  right: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--sv-teal);
+  clip-path: polygon(
+    0 5px,
+    6px 5px,
+    6px 8px,
+    9px 8px,
+    9px 5px,
+    12px 5px,
+    12px 2px,
+    18px 2px,
+    18px 8px,
+    15px 8px,
+    15px 11px,
+    12px 11px,
+    12px 14px,
+    9px 14px,
+    9px 17px,
+    6px 17px,
+    6px 14px,
+    3px 14px,
+    3px 11px,
+    0 11px
+  );
+}
+.cl-options canvas,
+.cl-options i {
+  min-height: 0;
+  flex: 1;
+  width: 85%;
+  object-fit: contain;
+  height: 100%;
+}
+.cl-options i {
+  border: 2px solid var(--sv-ink);
+  box-shadow:
+    inset 0 3px #ffffff52,
+    inset 0 -4px #301d3938;
+  width: 75%;
+  margin-top: 3px;
+}
+.cl-options small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.cl-window .cl-error {
+  background: #842b47;
+  color: white;
+  padding: 6px 12px;
+  font-size: 14px;
+  text-align: center;
+}
+.cl-footer {
+  padding: 9px var(--cl-space);
+  justify-content: space-between;
+  border-top: 2px solid #c78668;
+  gap: 8px;
+  background: #ffd7a6;
+}
+.cl-footer button.sv-button-primary {
+  min-width: 185px;
+}
+.cl-form,
+.cl-purchase {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 8px;
+  max-width: 460px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 8px;
+}
+.cl-form h3,
+.cl-purchase h3 {
+  font-size: 28px;
+}
+.cl-form small {
+  color: #74434c;
+}
+.cl-form label {
+  margin-top: 7px;
+}
+.cl-purchase {
+  text-align: center;
+}
+.cl-hero canvas {
+  width: 100px;
+  height: 100px;
+  margin: auto;
+  object-fit: contain;
+}
+.cl-purchase dl {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0;
+}
+.cl-purchase dl div {
+  display: flex;
+  justify-content: space-between;
+}
+.cl-purchase dl div:last-child {
+  border-top: 2px dashed var(--cl-edge);
+  padding-top: 6px;
+  color: var(--sv-teal);
+  font-weight: 800;
+}
+.cl-purchase dd {
+  margin: 0;
+}
+@media (max-width: 660px) and (orientation: portrait) {
+  .cl-window {
+    --cl-space: 9px;
+    width: min(465px, 100%);
+    height: min(837px, 100%);
+  }
+  .cl-header {
+    padding-block: 0;
+    gap: 3px;
+  }
+  .cl-header h2 {
+    font-size: clamp(17px, 5.15vw, 22px);
+    gap: 4px;
+  }
+  .cl-header h2 .sv-icon {
+    width: 17px;
+    height: 17px;
+  }
+  .cl-balance {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .cl-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 35%) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cl-left {
+    gap: 6px;
+  }
+  .cl-window .cl-name {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .cl-window .cl-name input {
+    height: 42px;
+    padding-inline: 7px;
+  }
+  .cl-fields {
+    gap: 4px;
+  }
+  .cl-fields span {
+    font-size: 11px;
+  }
+  .cl-fields button {
+    height: clamp(44px, 6.7dvh, 55px);
+    padding: 1px 1px 5px;
+    gap: 1px;
+  }
+  .cl-fields canvas,
+  .cl-fields .cl-dyes {
+    height: calc(100% - 13px);
+  }
+  .cl-caption {
+    min-height: 36px;
+  }
+  .cl-caption h3 {
+    font-size: 19px;
+  }
+  .cl-caption span {
+    font-size: 12px;
+  }
+  .cl-options {
+    grid-auto-rows: clamp(59px, 8.8dvh, 74px);
+    gap: 4px;
+  }
+  .cl-options small {
+    font-size: 11px;
+  }
+  .cl-footer {
+    padding: 7px;
+    gap: 6px;
+  }
+  .cl-footer button,
+  .cl-footer button.sv-button-primary {
+    font-size: 13px;
+    min-width: 0;
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .cl-form,
+  .cl-purchase {
+    padding: 4px 5px;
+    font-size: 14px;
+  }
+  .cl-mirror .cl-shuffle {
+    top: 3px;
+    right: 4px;
+  }
+  .cl-before {
+    left: 4px;
+  }
+  .cl-after {
+    right: 4px;
+  }
+  .cl-hero canvas {
+    width: 56px;
+    height: 56px;
+  }
+}
+@media (max-height: 570px) {
+  .cl-window {
+    --cl-space: 7px;
+  }
+  .cl-header {
+    padding-block: 0;
+  }
+  .cl-header h2 {
+    font-size: 20px;
+  }
+  .cl-left {
+    gap: 4px;
+  }
+  .cl-footer {
+    padding: 4px 8px;
+  }
+  .cl-footer button,
+  .cl-footer button.sv-button-primary {
+    font-size: 13px;
+    min-width: 0;
+  }
+  .cl-fields {
+    gap: 3px;
+  }
+  .cl-fields button {
+    height: 44px;
+    padding: 2px 0 4px;
+    gap: 1px;
+  }
+  .cl-fields span {
+    font-size: 11px;
+  }
+  .cl-fields canvas,
+  .cl-fields .cl-dyes {
+    height: calc(100% - 14px);
+  }
+  .cl-caption {
+    min-height: 30px;
+  }
+  .cl-caption h3 {
+    font-size: 18px;
+  }
+  .cl-caption span {
+    font-size: 12px;
+  }
+  .cl-options {
+    gap: 4px;
+    grid-auto-rows: 64px;
+  }
+  .cl-window .cl-name {
+    display: block;
+  }
+  .cl-name span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .cl-hero canvas {
+    height: 45px;
+  }
+  .cl-form,
+  .cl-purchase {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 660px) and (max-height: 550px) and (orientation: portrait) {
+  .cl-mirror {
+    display: none;
+  }
+  .cl-body {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+@media (max-height: 346px) {
+  .cl-catalog {
+    overflow: auto;
+  }
+  .cl-options {
+    flex: none;
+    overflow: visible;
+  }
+  .cl-mirror .cl-shuffle {
+    left: 5px;
+    right: auto;
+    top: 2px;
+  }
+}
+@media (max-width: 480px) and (orientation: landscape) {
+  .cl-mirror {
+    display: none;
+  }
+  .cl-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+.cl-catalog fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.cl-options {
+  grid-auto-rows: minmax(64px, 1fr);
+  grid-template-rows: repeat(3, minmax(64px, 1fr));
+}
+.cl-options.cl-store {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(96px, 1fr));
+  grid-auto-rows: minmax(96px, 1fr);
+}
+.cl-store button span {
+  font: 800 13px / 1.1 var(--sv-body);
+  text-align: center;
+}
+.cl-options.cl-store small {
+  color: var(--sv-teal);
+  font-size: 13px;
+}
+.cl-options.cl-store i,
+.cl-options.cl-store canvas {
+  max-width: 100px;
+}
+.cl-shade {
+  container: closet / size;
+}
+.cl-window .cl-name input,
+.cl-window .cl-form input {
+  scroll-margin-block: 10px;
+}
+.cl-window .cl-balance {
+  margin-left: auto;
+}
+@container closet (max-width: 660px) and (orientation: portrait) {
+  .cl-window .cl-body {
+    grid-template-rows: minmax(0, 38%) minmax(0, 1fr);
+  }
+}
+@container closet (max-width: 660px) and (max-height: 600px) and (orientation: portrait) {
+  .cl-window .cl-mirror .cl-shuffle {
+    left: calc(100% - 103px);
+    right: auto;
+    top: 5px;
+  }
+  .cl-window .cl-form,
+  .cl-window .cl-purchase {
+    justify-content: flex-start;
+  }
+  .cl-window .cl-options {
+    grid-auto-rows: minmax(44px, 1fr);
+    grid-template-rows: repeat(3, minmax(44px, 1fr));
+  }
+  .cl-window .cl-store {
+    grid-auto-rows: minmax(62px, 1fr);
+    grid-template-rows: repeat(2, minmax(62px, 1fr));
+  }
+  .cl-window .cl-store button span {
+    display: none;
+  }
+  .cl-window .cl-store button small {
+    font-size: 11px;
+  }
+  .cl-window .cl-options button {
+    padding: 3px;
+    gap: 1px;
+  }
+  .cl-window .cl-header h2 {
+    font-size: 16px;
+  }
+  .cl-window .cl-header .cl-balance {
+    font-size: 12px;
+  }
+}
+@container closet (max-height: 515px) and (max-width: 540px) {
+  .cl-window .cl-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cl-window .cl-mirror {
+    display: none;
+  }
+  .cl-window .cl-catalog {
+    overflow: auto;
+  }
+  .cl-window .cl-options {
+    flex: none;
+    overflow: visible;
+  }
+}
+@container closet (max-height: 520px) and (min-width: 541px) {
+  .cl-window .cl-catalog {
+    overflow: auto;
+  }
+  .cl-window .cl-mirror .cl-shuffle {
+    top: 4px;
+    right: 4px;
+  }
+  .cl-window .cl-options {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(48px, 1fr));
+    grid-auto-rows: minmax(48px, 1fr);
+  }
+  .cl-window .cl-store {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(72px, 1fr);
+  }
+  .cl-window .cl-store button span {
+    display: none;
+  }
+  .cl-window .cl-store button small {
+    font-size: 11px;
+  }
+}
+@container closet (max-height: 355px) {
+  .cl-window .cl-mirror .cl-shuffle {
+    right: 52px;
+  }
+}

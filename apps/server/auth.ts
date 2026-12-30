@@ -2,10 +2,13 @@ import { randomBytes, createHmac } from 'node:crypto';
 import { parseCookie, stringifySetCookie } from 'cookie';
 import express, { type Application, type Request, type Response } from 'express';
 import { compare, hash } from 'bcryptjs';
+import { MongoServerError } from 'mongodb';
 import { z } from 'zod';
 import { economy } from '../../packages/shared/index.ts';
+import { defaultLook } from '../../packages/content/wardrobe.ts';
 import { Store, Changeset, uid, day, makePlace, check, describeError } from './db.ts';
-import { leave, cancel } from './game.ts';
+import { leave, cancel, clean } from './game.ts';
+import { equip, lookSchema } from './wardrobe.ts';
 
 type Session = { _id: string; user: string; purgeAt: Date };
 type Credentials = { _id: string; login: string; hash: string };
@@ -20,6 +23,13 @@ const form = z.object({
     .max(64)
     .refine((s) => Buffer.byteLength(s) <= 72),
 });
+const creator = z.strictObject({
+  name: z.string(),
+  look: lookSchema,
+  login: form.shape.login.optional(),
+  password: form.shape.password.optional(),
+});
+const emptyGuest = z.strictObject({});
 const lifetime = 30 * day;
 
 export class Login {
@@ -77,18 +87,32 @@ export class Login {
     const session = await this.lookup(req.headers.cookie);
     const user = this.s.users.get(session?.user);
     if (mode === 'guest') {
+      // An empty request resumes a valid session, and supports clients before the avatar editor.
+      const legacy = req.body === undefined || emptyGuest.safeParse(req.body).success;
       if (user) {
         check(!user.suspended, 'Conta suspensa.');
+        check(legacy, 'Já há uma sessão ativa. Entre para continuar ou saia antes de criar outra conta.');
         res.json({ id: user.id });
         return;
       }
+      const startup = creator.safeParse(legacy ? { name: 'Lia', look: defaultLook } : req.body);
+      check(
+        startup.success,
+        'Confira o avatar, o usuário e a senha. A senha deve ter de 8 a 64 caracteres (até 72 bytes).',
+      );
+      const { login, password } = startup.data;
+      check(!!login === !!password, 'Preencha o usuário e a senha para criar a conta.');
+      const name = clean(startup.data.name, 18);
+      const look = equip(startup.data.look);
+      const credentials = login && password ? { login, hash: await hash(password, 11) } : undefined;
       const id = uid(),
         tx = new Changeset(this.s);
       const guest = tx.users.add({
         id,
-        name: 'Lia',
-        look: { skin: 0, hair: 0, color: 0, top: 0, pants: 0, accessory: 0 },
-        linked: false,
+        name,
+        look,
+        linked: !!credentials,
+        owned: [],
         wallet: 0,
         xp: 0,
         tier: 1,
@@ -99,8 +123,20 @@ export class Login {
       });
       tx.places.add(makePlace(id, guest.name));
       tx.transfer('guest/' + id, guest, economy.initial.wallet, economy.initial.xp, 'Boas-vindas');
-      await tx.commit();
-      return this.issue(id, res);
+      // A login collision must not leave an orphan apartment, wallet or session.
+      const token = randomBytes(32).toString('base64url');
+      await tx.commit(async (dbs) => {
+        if (credentials) {
+          await this.credentials.insertOne({ _id: id, ...credentials }, { session: dbs });
+        }
+        await this.sessions.insertOne(
+          { _id: this.key(token), user: id, purgeAt: new Date(Date.now() + lifetime) },
+          { session: dbs },
+        );
+      });
+      this.cookie(res, token);
+      res.json({ id });
+      return;
     }
     if (mode === 'login' || mode === 'link') {
       const result = form.safeParse(req.body);
@@ -210,6 +246,10 @@ export class Login {
       try {
         await this.handle(req, res);
       } catch (e) {
+        if (e instanceof MongoServerError && e.code === 11000 && e.keyPattern?.login) {
+          res.status(400).json({ error: 'Esse usuário já está em uso. Escolha outro ou entre na conta.' });
+          return;
+        }
         res.status(400).json({ error: describeError(e) });
       }
     });

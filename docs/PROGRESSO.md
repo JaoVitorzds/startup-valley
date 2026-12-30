@@ -9,4 +9,10 @@
 5. **Distribuição.** A API e o cliente foram publicados numa única origem. O cluster remoto recebeu um usuário da aplicação restrito ao banco do jogo. Foram validados chat, compra, edição e persistência na versão pública.
 6. **Revisão.** Em 360 px, o som foi deslocado para o topo da entrada. Foram refeitas as capturas do prédio, aferido o custo de 20 presenças locais, testada a restauração e verificado o reinício via Compose no GitHub Actions. Para a origem Git por URL pública, a integração de deploy usa o gatilho privado após a suíte.
 
+## Atualização de 30/12/2026
+
+- Reconstrução dos interiores, encaixe dos móveis nas ampliações e enquadramento automático sem zoom interno. A expansão mostra a planta e os requisitos que ainda faltam.
+- Criação com dez categorias antes de entrar, vínculo opcional no cadastro, guarda-roupa e loja com propriedade individual. Conversão de perfis antigos durante a leitura.
+- Execução local de integração, restauração, jornada com três participantes e teste de carga com vinte presenças. Renovação do vídeo e das imagens.
+
 Os [resultados e limites](TESTES.md) distinguem a simulação local, os testes em navegador e as verificações no endereço público.

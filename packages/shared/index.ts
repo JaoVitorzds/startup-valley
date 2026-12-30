@@ -10,7 +10,11 @@ export type Look = {
   top: number;
   pants: number;
   accessory: number;
-}; // índices 0..3 em todos, 0 padrão Lia
+  shoes?: number;
+  glasses?: number;
+  hat?: number;
+  eyes?: number;
+};
 export type Point = { x: number; y: number };
 export type Item = { id: string; kind: string; x: number | null; y: number | null; rot: number; v: number };
 export type Person = { id: string; name: string; look: Look };
@@ -72,6 +76,7 @@ export type Invite = {
 export type State = {
   me: Person & {
     linked: boolean;
+    owned: string[];
     wallet: number;
     xp: number;
     tier: number;
@@ -98,6 +103,7 @@ export type Action = {
     | 'wave'
     | 'coffee'
     | 'profile'
+    | 'outfit'
     | 'mute'
     | 'block'
     | 'report'
@@ -143,7 +149,12 @@ export type UIProps = {
   actors: Actor[];
   chats: Chat[];
   status: 'title' | 'connecting' | 'online' | 'offline';
-  auth: (mode: Auth, login?: string, password?: string) => Promise<void>;
+  auth: (
+    mode: Auth,
+    login?: string,
+    password?: string,
+    creator?: { name: string; look: Look },
+  ) => Promise<void>;
   send: (a: Action) => Promise<Reply>;
   use?: { id: string; nonce: number };
   notice?: { text: string; nonce: number };
@@ -153,4 +164,4 @@ export type UIProps = {
   reduce: boolean;
   setReduce: (b: boolean) => void;
 };
-// travel id = 'home'|'studio'|'lobby' ou directory.id. invite kind e target=player id, text=nome da empresa se fundar. accept/reject/revoke/approve/deny id. profile text + look. mute/block/kick/report/coffee target pessoa, text motivo. access kind. found text. buy/hire/fire kind. move/store id+v (+x,y,rot). take kind=menu. start kind,choice,staff?,target? (parceiro),optIn?. publish/cancel id=job.id. restore último PC.
+// travel id = 'home'|'studio'|'lobby' ou directory.id. invite kind e target=player id, text=nome da empresa se fundar. accept/reject/revoke/approve/deny id. profile text + look. outfit kind='campo:índice'. mute/block/kick/report/coffee target pessoa, text motivo. access kind. found text. buy/hire/fire kind. move/store id+v (+x,y,rot). take kind=menu. start kind,choice,staff?,target? (parceiro),optIn?. publish/cancel id=job.id. restore último PC.

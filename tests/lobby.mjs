@@ -19,6 +19,8 @@ const pic = async (name) => {
 try {
   await p.goto(process.env.BASE || 'http://127.0.0.1:5173');
   await p.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await p.getByLabel('Nome de exibição').fill('Jade');
+  await p.getByRole('button', { name: 'Jogar como visitante' }).click();
   await p.waitForTimeout(1100);
   await pic('salao');
   await p

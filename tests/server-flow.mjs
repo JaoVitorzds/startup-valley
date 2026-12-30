@@ -7,7 +7,6 @@ import { setTimeout as wait } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import { MongoClient } from 'mongodb';
 import { brief, correct } from '../packages/content/jobs.ts';
-import { economy } from '../packages/shared/index.ts';
 
 // The SDK fallback transport accepts custom Origin and Cookie headers in Node.
 delete globalThis.WebSocket;
@@ -78,6 +77,16 @@ class Player {
     const result = await res.json();
     assert.equal(res.ok, true, result.error);
     return result;
+  }
+  async refuseSignup(data) {
+    const res = await fetch(origin + '/api/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: this.cookie },
+      body: JSON.stringify(data),
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.headers.get('set-cookie'), null);
+    assert((await res.json()).error);
   }
   async join() {
     this.state = null;
@@ -153,6 +162,109 @@ class Player {
     await until(() => this.state.invites.some((i) => i.kind === kind), 'Convite ausente ' + kind);
     return this.state.invites.find((i) => i.kind === kind).id;
   }
+}
+async function wardrobeFlow() {
+  const look = {
+    skin: 7,
+    hair: 10,
+    color: 8,
+    top: 9,
+    pants: 4,
+    accessory: 2,
+    eyes: 4,
+    glasses: 3,
+    hat: 5,
+    shoes: 6,
+  };
+  const person = { name: 'Íris', look };
+  const account = { login: 'iris_01', password: randomBytes(18).toString('hex') };
+  const [owner, visitor, duplicate] = [new Player(), new Player(), new Player()];
+  const count = () =>
+    Promise.all(
+      ['users', 'places', 'ledger', 'sessions', 'credentials'].map((key) =>
+        db.collection(key).countDocuments(),
+      ),
+    );
+  const before = await count();
+  await owner.refuseSignup({ ...person, name: ' ' });
+  await owner.refuseSignup({ ...person, login: 'iris' });
+  await owner.refuseSignup({ ...person, look: { ...look, shoes: 18 } });
+  await owner.refuseSignup({ ...person, look: { ...look, shoes: 7 } });
+  await owner.refuseSignup({ ...person, owned: ['shoes:7'] });
+  assert.deepEqual(await count(), before);
+
+  owner.id = (await owner.api('guest', { ...person, ...account })).id;
+  const after = await count();
+  assert.deepEqual(
+    after,
+    before.map((n) => n + 1),
+  );
+  await duplicate.refuseSignup({ ...person, ...account, login: 'IRIS_01' });
+  await owner.refuseSignup({ ...person, name: 'Outra pessoa' });
+  assert.deepEqual(await count(), after);
+  assert.equal((await owner.api('guest')).id, owner.id);
+  await owner.join();
+  assert.equal(owner.state.me.linked, true);
+  assert.equal(owner.state.me.name, person.name);
+  assert.deepEqual(owner.state.me.look, look);
+  assert.deepEqual(owner.state.me.owned, []);
+  assert.equal(owner.state.me.wallet, 300);
+  assert.equal((await db.collection('places').findOne({ owner: owner.id })).name, 'Apê de Íris');
+
+  visitor.id = (await visitor.api('guest', { ...person, name: 'Eva' })).id;
+  await visitor.join();
+  assert.equal(visitor.state.me.linked, false);
+  assert.deepEqual(visitor.state.me.look, look);
+  const style = { ...look, shoes: 7 };
+  const profile = { type: 'profile', text: 'Íris', look: style };
+  assert((await owner.send(profile)).error);
+  assert((await owner.send({ type: 'outfit', kind: 'shoes:0' })).error);
+  assert((await owner.send({ type: 'outfit', kind: 'shoes:15' })).error);
+  assert((await owner.send({ type: 'outfit', kind: 'shoes:7', price: 0 })).error);
+  const second = new Player();
+  second.cookie = owner.cookie;
+  await second.join();
+  const buy = { type: 'outfit', kind: 'shoes:7' };
+  const keys = [randomUUID(), randomUUID()];
+  const result = await Promise.all([owner.send(buy, keys[0]), second.send(buy, keys[1])]);
+  assert.equal(result.filter((x) => !x.error).length, 1);
+  const key = keys[result.findIndex((x) => !x.error)];
+  await owner.ok(buy, key);
+  assert.deepEqual(owner.state.me.owned, ['shoes:7']);
+  assert.equal(owner.state.me.wallet, 225);
+  assert.deepEqual(owner.state.me.look, look);
+  await owner.ok(profile);
+  await until(
+    () => visitor.frame?.some((actor) => actor.id === owner.id && actor.look.shoes === 7),
+    'O novo visual não apareceu para a visita',
+  );
+  const publicActor = visitor.frame.find((actor) => actor.id === owner.id);
+  assert(!('wallet' in publicActor) && !('owned' in publicActor));
+  assert((await visitor.send(profile)).error);
+  await owner.ok({ type: 'outfit', kind: 'hat:9' });
+  assert.equal(owner.state.me.wallet, 65);
+  assert.match((await owner.send({ type: 'outfit', kind: 'hair:12' })).error, /Saldo insuficiente/);
+  assert.equal(await db.collection('ledger').countDocuments({ recipient: owner.id }), 3);
+  await stop();
+
+  // Reconstruct a pre-wardrobe document in the isolated test database only.
+  const legacy = { skin: 2, hair: 3, color: 3, top: 1, pants: 2, accessory: 1 };
+  await db
+    .collection('users')
+    .updateOne({ _id: visitor.id }, { $set: { look: legacy }, $unset: { owned: '' } });
+  await boot();
+  assert.equal((await duplicate.api('login', account)).id, owner.id);
+  await duplicate.join();
+  assert.equal(duplicate.state.me.wallet, 65);
+  assert.deepEqual(duplicate.state.me.look, style);
+  assert.deepEqual(duplicate.state.me.owned, ['shoes:7', 'hat:9']);
+  await visitor.join();
+  assert.deepEqual(visitor.state.me.owned, []);
+  assert.deepEqual(visitor.state.me.look, { ...legacy, accessory: 3, glasses: 1, eyes: 0, hat: 0, shoes: 0 });
+  assert.equal(visitor.state.me.wallet, 300);
+  console.log(
+    'OK • criação personalizada, compra única, privacidade, saldo, persistência e aparência antiga',
+  );
 }
 async function run() {
   await boot();
@@ -331,6 +443,7 @@ async function run() {
 }
 try {
   await run();
+  await wardrobeFlow();
 } finally {
   await stop();
   if (dbName.startsWith('sv_test_')) await db.dropDatabase();

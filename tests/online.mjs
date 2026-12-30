@@ -28,10 +28,12 @@ async function enter(browser, index) {
   await p.goto(base, { timeout: 90000 });
   await snap(p, 'entrada' + index);
   await click(p, 'Entrar');
-  await click(p, /Editar perfil/);
   await p.getByLabel('Nome de exibição').fill(index ? 'Sol Teste' : 'Lia Teste');
-  if (index) await p.locator('.sv-profile-options select').nth(1).selectOption('2');
-  await click(p, 'Salvar avatar');
+  if (index) {
+    await p.locator('[data-field="hair"]').click();
+    await p.locator('[data-style="hair:2"]').click();
+  }
+  await click(p, 'Jogar como visitante');
   await expect(p.getByRole('dialog')).toHaveCount(0);
   return p;
 }
@@ -66,8 +68,7 @@ try {
   await click(a, 'Minha mochila');
   await click(a, 'Posicionar');
   await click(a, 'Girar');
-  for (const k of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowDown'])
-    await a.keyboard.press(k);
+  for (const k of ['ArrowLeft']) await a.keyboard.press(k);
   await click(a, 'Colocar');
   await btn(a, 'Decorar').waitFor();
   await snap(a, 'planta');

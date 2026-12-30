@@ -45,7 +45,7 @@ const props: UIProps = {
         : undefined;
     render();
   },
-  async auth(mode, login, password) {
+  async auth(mode, login, password, creator) {
     const last = props.status;
     if (!props.state) {
       props.status = 'connecting';
@@ -55,7 +55,7 @@ const props: UIProps = {
       const res = await fetch('/api/' + mode, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ login, password }),
+        body: JSON.stringify({ login, password, ...creator }),
         signal: AbortSignal.timeout(18000),
       });
       if (!res.ok) throw new Error((await res.json()).error || 'Não foi possível entrar');
@@ -152,7 +152,7 @@ async function join(ticket: number) {
   next.onMessage('frame', (actors: Actor[]) => {
     if (ticket !== generation) return;
     props.actors = actors;
-    const key = actors.map((a) => a.id + a.name).join('|');
+    const key = actors.map((a) => a.id + a.name + JSON.stringify(a.look)).join('|');
     if (key !== signature) {
       signature = key;
       render();

@@ -3,7 +3,7 @@
 ## Caminho de uma ação
 
 1. O navegador recebe o cliente Vite pelo mesmo servidor da API e da sala Colyseus. Phaser 4 controla a cena em Canvas. React mantém controles, formulários e preferências. O protocolo TypeScript reside em [packages/shared/index.ts](../packages/shared/index.ts).
-2. O servidor abre uma sessão por `POST /api/guest` ou `/api/login`. As ações `link`, `logout` e `delete` usam a mesma origem. A senha é processada com bcrypt. A sessão revogável usa um cookie HttpOnly e Secure quando a origem usa HTTPS.
+2. O cliente consulta `GET /api/me` e retoma uma sessão válida. `POST /api/guest` aceita o nome e a aparência inicial com credenciais opcionais. A criação com credenciais vincula a conta de imediato. `POST /api/login` abre uma sessão existente. As ações `link`, `logout` e `delete` usam a mesma origem. A senha é processada com bcrypt. A sessão revogável usa um cookie HttpOnly e Secure quando a origem usa HTTPS.
 3. O cliente conecta com `joinOrCreate('valley')`. O processo agrupa jogadores por ambiente lógico. O servidor envia `state` individual, `frame` com atores da sala a 10 Hz, `chat`, `notice` e `reply`. O avatar visto em duas abas da mesma conta compartilha a presença.
 4. Cada mensagem `act` carrega um identificador de requisição e a intenção. Para andar, a intenção indica o alvo ou a célula. O servidor calcula A* com quatro vizinhos, valida o ponto de uso e sinaliza a interação ao chegar. A cena interpola o movimento. Mudanças econômicas passam pela validação de autoridade e pela transação antes da atualização aos participantes.
 5. Ao perder a conexão o cliente sinaliza a interrupção, encerra requisições pendentes e tenta ingressar de novo com espera progressiva e variação aleatória. O servidor revalida a sessão e o acesso, reconcilia prazos e envia os dados atuais. Andar até uma célula é transitório. O ambiente, os trabalhos e os bens ficam no banco.
@@ -38,3 +38,7 @@ Para um edifício independente, duplique a instalação, escolha outro banco, ou
 2. Preserve os nomes de interação da recepção, balcão, sofás, cartaz e elevador. Atualize em conjunto as camadas `furniture`, `interaction`, `blockers` e `spawn`. Deixe o ponto de uso livre e alcançável. O desenho de paredes, piso e luz é feito em código. As camadas visuais do editor servem de guia.
 3. Exporte a nova planta para o caminho usado por [grid.ts](../packages/shared/grid.ts). O gerador `scripts/map.mjs` recria a planta original e sobrescreve esse arquivo. Se mudar as dimensões, ajuste também `lobby()` em [db.ts](../apps/server/db.ts), o enquadramento em [scene.ts](../apps/web/world/scene.ts) e a arte do térreo.
 4. Ajuste os andares no catálogo antes de iniciar uma base nova. Em bases existentes, planeje a migração das salas já gravadas. Confira entradas, saída, colocação e interação em `npm test`, `npm run integration` e na jornada descrita em [Testes](TESTES.md).
+
+## Guarda-roupa
+
+O campo `me.owned` contém as peças adquiridas pelo jogador. A ação `outfit` recebe em `kind` uma chave do catálogo, como `accessory:5`. O servidor consulta o preço, rejeita compras repetidas e registra o débito e a posse na mesma transação. A ação `profile` só equipa opções iniciais ou adquiridas. Contas anteriores recebem os campos adicionais ao carregar o perfil.

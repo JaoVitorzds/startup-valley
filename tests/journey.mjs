@@ -30,6 +30,7 @@ const starts = new Map();
 // In video mode the driver pauses on these screens before acting again.
 // Durations below are seconds of unmodified browser footage, relative to each screenshot.
 const moments = {
+  '02-avatar': [0.15, 2.7],
   '01-torre': [0.75, 2.2],
   '04-conversa': [0.15, 2.15],
   'ana-cafe': [1.6, 1.9],
@@ -137,17 +138,19 @@ async function create(name, index) {
     await shot(p, '01-torre');
   }
   await click(p, 'Entrar');
-  await click(p, /Editar perfil/);
   await p.getByLabel('Nome de exibição').fill(name + (video ? ' Teste' : ''));
-  if (index > 0) {
-    for (let i = 0; i < 6; i++)
-      await p
-        .locator('.sv-profile-options select')
-        .nth(i)
-        .selectOption(String((index + i) % 4));
+  for (const [field, choice] of [
+    ['skin', index % 4],
+    ['top', [0, 3, 1][index]],
+    ['hair', [0, 2, 1][index]],
+    ['color', [0, 3, 1][index]],
+  ]) {
+    await p.locator('[data-field="' + field + '"]').click();
+    await p.locator('[data-style="' + field + ':' + choice + '"]').click();
   }
+  await p.locator('[data-field="hair"]').click();
   if (index === 0) await shot(p, '02-avatar');
-  await click(p, 'Salvar avatar');
+  await click(p, 'Jogar como visitante');
   await expect(dialog(p)).toHaveCount(0);
   if (index !== 2) {
     await click(p, 'Opções');
@@ -207,6 +210,8 @@ async function tutorial(p, n) {
   await shot(p, n + '-mochila');
   await click(p, 'Posicionar');
   await btn(p, 'Girar').waitFor();
+  await expect(btn(p, 'Colocar')).toBeEnabled();
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowUp']) await p.keyboard.press(key);
   await expect(btn(p, 'Colocar')).toBeDisabled();
   await shot(p, n + '-bloqueio');
   await expect(p.locator('.sv-editerror')).toContainText('porta');

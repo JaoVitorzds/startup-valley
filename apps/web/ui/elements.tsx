@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import type { Look, Person } from '../../../packages/shared/index';
+import { useEffect, useMemo, useRef, type FormEvent, type ReactNode } from 'react';
+import type { Look } from '../../../packages/shared/index';
 import { portrait } from '../../../assets/src/avatar';
 
 export const number = new Intl.NumberFormat('pt-BR');
@@ -17,7 +17,7 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
 
 const portraits = new Map<string, string>();
 export function Portrait({ look, big = false }: { look: Look; big?: boolean }) {
-  const key = [look.skin, look.hair, look.color, look.top, look.pants, look.accessory].join(',');
+  const key = JSON.stringify(look);
   const src = useMemo(() => {
     const cached = portraits.get(key);
     if (cached) return cached;
@@ -98,6 +98,7 @@ export function Panel({
       tabIndex={-1}
       className={`sv-frame sv-panel${compact ? ' sv-panel-compact' : ''}`}
       role="dialog"
+      aria-modal="true"
       aria-labelledby="sv-panel-title"
       onKeyDown={(ev) => {
         if (ev.key !== 'Tab') return;
@@ -189,76 +190,6 @@ export function AuthForm({
       <PanelButtons>
         <PixelButton type="submit" variant="primary" disabled={working}>
           {working ? 'Conectando…' : link ? 'Vincular minha conta' : 'Entrar na minha conta'}
-        </PixelButton>
-      </PanelButtons>
-    </form>
-  );
-}
-
-const options: { key: keyof Look; label: string; choices: string[] }[] = [
-  { key: 'skin', label: 'Pele', choices: ['Morena', 'Negra', 'Clara', 'Bronze'] },
-  { key: 'hair', label: 'Cabelo', choices: ['Coque', 'Curto', 'Cacheado', 'Solto'] },
-  { key: 'color', label: 'Cor do cabelo', choices: ['Ameixa', 'Loiro', 'Rosa', 'Azul'] },
-  { key: 'top', label: 'Parte de cima', choices: ['Mostarda', 'Creme', 'Coral', 'Petróleo'] },
-  { key: 'pants', label: 'Calça', choices: ['Jeans', 'Musgo', 'Creme', 'Ameixa'] },
-  { key: 'accessory', label: 'Acessório', choices: ['Argolas', 'Óculos', 'Fones', 'Sem acessório'] },
-];
-
-export function ProfileForm({
-  me,
-  save,
-  working,
-}: {
-  me: Person;
-  save: (name: string, look: Look) => void;
-  working: boolean;
-}) {
-  const [look, setLook] = useState(me.look);
-  const [name, setName] = useState(me.name);
-  return (
-    <form
-      className="sv-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save(name.trim(), look);
-      }}
-    >
-      <div className="sv-profile-top">
-        <div className="sv-profile-preview">
-          <Portrait look={look} big />
-        </div>
-        <label>
-          Nome de exibição
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
-            minLength={2}
-            maxLength={18}
-            autoComplete="off"
-          />
-        </label>
-      </div>
-      <div className="sv-profile-options">
-        {options.map(({ key, label, choices }) => (
-          <label key={key}>
-            {label}
-            <select
-              value={look[key]}
-              onChange={(event) => setLook({ ...look, [key]: Number(event.target.value) })}
-            >
-              {choices.map((choice, i) => (
-                <option key={choice} value={i}>
-                  {choice}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </div>
-      <PanelButtons>
-        <PixelButton type="submit" variant="primary" disabled={working || name.trim().length < 2}>
-          Salvar avatar
         </PixelButton>
       </PanelButtons>
     </form>

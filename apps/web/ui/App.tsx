@@ -21,12 +21,14 @@ import {
   PanelButtons,
   PixelButton,
   Portrait,
-  ProfileForm,
   type IconName,
 } from './elements';
 import { RoomPanels, type RoomPanel } from './RoomPanels';
 import { useServerNow } from './Jobs';
 import './game.css';
+import './hud.css';
+import { Closet } from './Closet';
+import { invalid } from '../../../packages/shared/grid';
 
 type MainPanel =
   | 'chat'
@@ -86,6 +88,7 @@ export function App(props: UIProps) {
     props;
   const [panel, setPanel] = useState<PanelState>();
   const [sound, setSound] = useState(() => readFlag('sound'));
+  const [closetError, setClosetError] = useState('');
   const [working, setWorking] = useState(false);
   const inFlight = useRef(false);
   const [toast, setToast] = useState<Notification>();
@@ -123,6 +126,7 @@ export function App(props: UIProps) {
   const show = useCallback((name: PanelState['name'], id?: string) => setPanel({ name, id }), []);
   const open = (name: PanelState['name'], id?: string) => {
     play();
+    if (name === 'profile') setClosetError('');
     show(name, id);
   };
   const act = async (action: Action): Promise<Reply | undefined> => {
@@ -169,6 +173,38 @@ export function App(props: UIProps) {
     }
   };
 
+  async function enter() {
+    if (inFlight.current) return;
+    setWorking(true);
+    try {
+      const res = await fetch('/api/me', { cache: 'no-store', signal: AbortSignal.timeout(18000) });
+      if (res.status === 401) open('profile');
+      else if (res.ok) await authenticate('guest');
+      else notify('O prédio está indisponível. Tente novamente em instantes.', true);
+    } catch {
+      notify('Confira sua conexão e tente novamente.', true);
+    } finally {
+      setWorking(false);
+    }
+  }
+  async function inCloset(run: () => Promise<void>) {
+    if (inFlight.current) return false;
+    inFlight.current = true;
+    setWorking(true);
+    setClosetError('');
+    try {
+      await run();
+      play('success');
+      return true;
+    } catch (err) {
+      setClosetError(err instanceof Error ? err.message : 'Não foi possível salvar.');
+      return false;
+    } finally {
+      inFlight.current = false;
+      setWorking(false);
+    }
+  }
+
   useEffect(() => () => window.clearTimeout(toastTime.current), []);
   useEffect(() => {
     if (notice) notify(notice.text);
@@ -185,6 +221,8 @@ export function App(props: UIProps) {
       const item = state.place.items.find((furniture) => furniture.id === id);
       if (item?.kind === 'mural') show('company');
       else if (item?.kind === 'posto') show('jobs');
+      else if (item && state.editable && economy.items.find(([key]) => key === item.kind)?.[5] !== 'seat')
+        show('decorate', item.id);
       else if (actors.some((actor) => actor.id === id)) show('person', id);
     }
   }, [use, state, actors, show]);
@@ -196,7 +234,7 @@ export function App(props: UIProps) {
   }, [state?.place.id, close]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
-      if (event.isComposing || event.defaultPrevented) return;
+      if (event.isComposing || event.defaultPrevented || panel?.name === 'profile') return;
       if (event.key === 'Escape') {
         if (panel) {
           event.preventDefault();
@@ -262,10 +300,21 @@ export function App(props: UIProps) {
     setSound(!sound);
   };
   const beginEdit = (item: Item) => {
-    const ownActor = actors.find((actor) => actor.id === me?.id);
-    setEdit({ item, x: item.x ?? ownActor?.x ?? 1, y: item.y ?? ownActor?.y ?? 1, rot: item.rot });
+    if (!state) return;
+    // Start with a clear placement and never use a fractional coordinate from a walking avatar.
+    const p = state.place;
+    const positions = Array.from({ length: p.w * p.h }, (_, i) => ({ x: i % p.w, y: Math.floor(i / p.w) }));
+    const distance = ({ x, y }: { x: number; y: number }) => Math.abs(x - p.w / 2) + Math.abs(y - p.h / 2);
+    const spot = positions
+      .sort((a, b) => distance(a) - distance(b))
+      .find(
+        (pt) =>
+          !invalid(p, { ...item, ...pt }) &&
+          !actors.some((a) => Math.round(a.x) === pt.x && Math.round(a.y) === pt.y),
+      );
+    setEdit({ item, x: item.x ?? spot?.x ?? 0, y: item.y ?? spot?.y ?? 0, rot: item.rot });
     close();
-    notify('Toque no chão para escolher a posição.');
+    setToast(undefined);
   };
   const placeItem = async () => {
     if (!edit) return;
@@ -316,7 +365,7 @@ export function App(props: UIProps) {
       await act({ type: 'walk', target: 'lift' });
     } else open(name);
   };
-  const xpScale = me && economy.home.find((tier) => tier.tier > Math.max(1, me.tier))?.xp;
+  const xpScale = me && economy.home[me.tier]?.xp;
   const xpProgress = me?.xp ? (xpScale ? Math.min(me.xp / xpScale, 1) : 1) : 0;
   const contextTask = state?.job ?? state?.company?.job;
   const now = useServerNow(state?.now ?? 0, !!contextTask?.start);
@@ -362,7 +411,7 @@ export function App(props: UIProps) {
                 <PixelButton
                   variant="primary"
                   disabled={working || status === 'connecting'}
-                  onClick={() => void authenticate('guest')}
+                  onClick={() => void enter()}
                 >
                   <Icon name="lift" />
                   {working || status === 'connecting' ? 'Entrando…' : 'Entrar'}
@@ -396,7 +445,14 @@ export function App(props: UIProps) {
               <span className="sv-xp">
                 <span style={{ width: `${xpProgress * 100}%` }} />
               </span>
-              <small>{number.format(me?.xp ?? 0)} XP</small>
+              <small>
+                {number.format(me?.xp ?? 0)} XP
+                {xpScale
+                  ? me && me.xp >= xpScale
+                    ? ' · Meta ✓'
+                    : ' / ' + number.format(xpScale)
+                  : ' · Máx.'}
+              </small>
             </span>
           </button>
           <div className="sv-pocket">
@@ -479,7 +535,7 @@ export function App(props: UIProps) {
             <nav className="sv-shortcuts" aria-label="Destinos nesta sala">
               {station && (
                 <PixelButton onClick={() => walkTo(station.id)} disabled={working || !canPlay}>
-                  <Icon name={studio ? 'rocket' : 'cup'} size={20} />
+                  <img src="/art/posto-0.png" alt="" className="sv-pc-icon" />
                   {studio ? 'Posto' : 'Computador'}
                   {!studio && contextTask && now >= contextTask.end && contextTask.start > 0 && (
                     <span className="sv-ready">Pronto</span>
@@ -526,6 +582,7 @@ export function App(props: UIProps) {
           )}
           {edit ? (
             <div className="sv-editbar">
+              {!edit.error && <p className="sv-frame sv-edit-hint">Toque no piso para mover</p>}
               {edit.error && (
                 <p role="status" className="sv-frame sv-editerror">
                   × {edit.error}
@@ -584,6 +641,15 @@ export function App(props: UIProps) {
             </nav>
           )}
         </>
+      )}
+      {panel && activePanel !== 'profile' && (
+        <button
+          type="button"
+          tabIndex={-1}
+          className="sv-overlay"
+          aria-label="Voltar ao jogo"
+          onClick={close}
+        />
       )}
       {activePanel === 'login' && (
         <Panel title="Entrar na minha conta" icon="lift" onClose={close}>
@@ -772,19 +838,28 @@ export function App(props: UIProps) {
           )}
         </Panel>
       )}
-      {me && activePanel === 'profile' && (
-        <Panel title="Meu avatar" onClose={close}>
-          <ProfileForm
-            me={me}
-            working={working || !canPlay}
-            save={async (name, look) => {
-              if (await act({ type: 'profile', text: name, look })) close();
-            }}
-          />
-          <PanelButtons>
-            <PixelButton onClick={() => open('settings')}>Opções de conta</PixelButton>
-          </PanelButtons>
-        </Panel>
+      {activePanel === 'profile' && (
+        <Closet
+          me={me}
+          busy={working || (!!me && !canPlay)}
+          onClose={close}
+          error={closetError}
+          save={(name, look, login, password) =>
+            inCloset(async () => {
+              if (me) {
+                const answer = await send({ type: 'profile', text: name, look });
+                if (answer.error) throw Error(answer.error);
+              } else await auth('guest', login, password, { name, look });
+              close();
+            })
+          }
+          buy={(kind) =>
+            inCloset(async () => {
+              const answer = await send({ type: 'outfit', kind });
+              if (answer.error) throw Error(answer.error);
+            })
+          }
+        />
       )}
       {me && activePanel === 'settings' && (
         <Panel title="Opções" onClose={close}>
@@ -805,19 +880,22 @@ export function App(props: UIProps) {
               Reduzir movimento
             </label>
           </div>
+          {state.place.kind === 'lobby' && (
+            <PanelButtons>
+              <PixelButton onClick={() => camera('out')}>Menos zoom</PixelButton>
+              <PixelButton onClick={() => camera('in')}>Mais zoom</PixelButton>
+              <PixelButton
+                onClick={() => {
+                  camera('center');
+                  close();
+                }}
+              >
+                Recentrar
+              </PixelButton>
+            </PanelButtons>
+          )}
           <PanelButtons>
-            <PixelButton onClick={() => camera('out')}>Menos zoom</PixelButton>
-            <PixelButton onClick={() => camera('in')}>Mais zoom</PixelButton>
-            <PixelButton
-              onClick={() => {
-                camera('center');
-                close();
-              }}
-            >
-              Recentrar
-            </PixelButton>
-          </PanelButtons>
-          <PanelButtons>
+            <PixelButton onClick={() => open('profile')}>Guarda-roupa</PixelButton>
             <PixelButton onClick={() => open('community')}>Vizinhança</PixelButton>
             {state.company && <PixelButton onClick={() => open('company')}>Minha empresa</PixelButton>}
           </PanelButtons>

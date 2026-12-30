@@ -37,6 +37,21 @@ try {
   await shots('torre');
   await panel('login', 'Já tenho conta');
   await button('Entrar').click();
+  await p.getByLabel('Nome de exibição').fill('Jade');
+  for (const [field, c] of [
+    ['hair', 7],
+    ['top', 6],
+    ['pants', 7],
+    ['glasses', 2],
+    ['shoes', 1],
+    ['hat', 3],
+  ]) {
+    await p.locator('[data-field="' + field + '"]').click();
+    await p.locator('[data-style="' + field + ':' + c + '"]').click();
+  }
+  await p.locator('[data-field="hair"]').click();
+  await shots('criador');
+  await button('Jogar como visitante').click();
   await button('Elevador').waitFor();
   await shots('salao');
   await panel('opcoes', 'Opções');

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { MongoClient, type Db, type ClientSession, type Document } from 'mongodb';
+import { defaultLook, normalizeLook } from '../../packages/content/wardrobe.ts';
 import {
   economy,
   type Person,
@@ -263,6 +264,11 @@ export class Store {
         { upsert: true },
       );
     await this.users.load(db);
+    // Upgrade old profiles in memory. The next ordinary write persists the new fields.
+    for (const user of this.users.all()) {
+      user.look = normalizeLook(user.look ?? defaultLook);
+      user.owned ??= [];
+    }
     await this.offices.load(db, { archived: { $exists: false } });
     await this.places.load(db, { closed: { $ne: true } });
     await this.jobs.load(db, { phase: { $in: ['accepted', 'proposed', 'working', 'ready'] } });

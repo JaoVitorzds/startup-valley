@@ -56,6 +56,8 @@ try {
   const click = (name) => page.getByRole('button', { name, exact: true }).click({ timeout: 5000 });
   await page.goto(origin);
   await click('Entrar');
+  await page.getByLabel('Nome de exibição').fill('Jade');
+  await click('Jogar como visitante');
   await expect(page.locator('.sv-wallet')).toBeVisible();
   console.log(
     'Bytes',

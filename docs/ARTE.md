@@ -26,7 +26,7 @@ O navegador inicia o carregamento quando importa `assets/src/atlas.ts`. A promes
 
 ## Personagens
 
-Cada aparência combina pele, cabelo, cor do cabelo, jaqueta, calça e acessório. São quatro opções independentes por atributo. O arquivo `avatar.ts` gera uma prancha de 1.152 × 320 pixels para a combinação escolhida e um retrato de 32 × 32 para a interface. As células medem 48 × 80, com pivô em (24, 72). As linhas seguem sudeste, sudoeste, noroeste e nordeste. Os perfis opostos reutilizam o desenho espelhado do mesmo lado do corpo. As poses de costas têm desenho próprio.
+Cada aparência combina pele, corte e cor do cabelo, olhos, óculos, blusa, calça, tênis, chapéu e acessórios. O catálogo em `packages/content/wardrobe.ts` separa 83 opções iniciais e 25 da loja. O arquivo `avatar.ts` gera uma prancha de 1.152 × 320 pixels para a combinação escolhida e um retrato de 32 × 32 para a interface. As células medem 48 × 80, com pivô em (24, 72). As linhas seguem sudeste, sudoeste, noroeste e nordeste. Os perfis opostos reutilizam o desenho espelhado do mesmo lado do corpo. As poses de costas têm desenho próprio.
 
 | Colunas, começando por zero | Ação |
 | --- | --- |
@@ -56,6 +56,6 @@ Para criar uma peça, cadastre seu ID e ocupação em `packages/content/economia
 
 ## Verificações
 
-O verificador de arte compara os 97 desenhos com os PNGs, os pixels e bordas do atlas e os pivôs do manifesto. Também confere quatro vistas distintas por móvel e a recomposição das duas camadas do posto. Para 16 aparências de amostra, confere 1.536 quadros, verificando limites do corpo, altura em repouso, pivô dos pés e poses repetidas por direção.
+O verificador de arte compara os 97 desenhos com os PNGs, os pixels e bordas do atlas e os pivôs do manifesto. Também confere quatro vistas distintas por móvel e a recomposição das duas camadas do posto. Para 176 aparências de amostra, confere 16.896 quadros, verificando limites do corpo, altura em repouso, pivô dos pés e poses repetidas por direção.
 
 Na revisão local de 29/12/2026, duas compilações produziram o mesmo identificador de atlas. A imagem de 1.024 × 932 ocupou 74.588 bytes. Em Chromium e WebKit do Playwright, os 97 recortes tinham pixels visíveis, dimensões corretas e identidade preservada no cache. O teste usou navegadores automatizados no Windows. Ele cobre o carregamento e a geometria das imagens. A avaliação de animação, oclusão e interação depende das capturas e jornadas do jogo.

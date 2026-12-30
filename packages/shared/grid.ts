@@ -131,3 +131,16 @@ export function invalid(p: Place, i: Item): string {
   if (p.kind === 'studio' && !goal(updated, entry, 'board')) return 'Bloqueia o mural';
   return '';
 }
+
+// Reproject furniture from the old room. Wall furniture stays against its wall.
+// A rotated floor item or custom centre layout keeps its offset from the entrance.
+export function expandedItem(item: Item, place: Place, width: number, height: number): Item {
+  if (item.x === null || item.y === null) return item;
+  const leftWall = place.kind === 'home' && item.x === 0 && item.y > 0;
+  return {
+    ...item,
+    x: leftWall ? 0 : item.x + width - place.w,
+    y: item.y + (leftWall ? height - place.h : 0),
+    v: item.v + 1,
+  };
+}

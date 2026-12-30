@@ -2,7 +2,7 @@ import { getSprite } from '../../../assets/src/atlas';
 import { tower, street, taxi } from './tower';
 import * as Phaser from 'phaser';
 import type { Point, State, Actor, Look, Chat, UIProps } from '../../../packages/shared';
-import { interior } from './rooms';
+import { interior, surround, ceiling } from './rooms';
 import { cells, layer, project, unproject, walkable } from '../../../packages/shared/grid';
 import { avatar } from '../../../assets/src/avatar';
 import {
@@ -15,7 +15,7 @@ import {
 } from '../../../assets/src/pixels';
 import { sky, lobbyBase, boothBack, counter, doors, star, pendant } from './art';
 type Shape = HTMLCanvasElement | HTMLImageElement;
-type Hit = { x: number; y: number; w: number; h: number; id: string };
+type Hit = { x: number; y: number; w: number; h: number; id: string; mask?: Uint8ClampedArray };
 const poses = {
   idle: [0, 4, 400],
   walk: [4, 6, 100],
@@ -62,6 +62,19 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
     markUntil = 0;
   let hits: Hit[] = [],
     layers: { z: number; draw: () => void }[] = [];
+  const masks = new WeakMap<Shape, Uint8ClampedArray>();
+  function silhouette(img: Shape) {
+    const saved = masks.get(img);
+    if (saved) return saved;
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(img, 0, 0);
+    const data = g.getImageData(0, 0, img.width, img.height).data;
+    masks.set(img, data);
+    return data;
+  }
   const offset = { x: 0, y: 0 };
   let scale = 2;
   function clear() {
@@ -86,7 +99,15 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       ctx.drawImage(img, 0, 0);
       ctx.restore();
     } else ctx.drawImage(img, x, y);
-    if (id) hits.push({ x, y, w: img.width, h: img.height, id });
+    if (id)
+      hits.push({
+        x,
+        y,
+        w: img.width,
+        h: img.height,
+        id,
+        mask: !flip && model.state?.place.kind !== 'lobby' ? silhouette(img) : undefined,
+      });
   }
   function shadow(x: number, y: number, w = 15, h = 5) {
     ctx.fillStyle = '#54235165';
@@ -294,23 +315,13 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       right = p.w * 32;
     stamp(
       pixel('inside' + p.kind + p.tier, () => interior(p)),
-      left,
-      -167,
+      left - surround,
+      -ceiling,
     );
-    hits.push({ x: right - 58, y: right / 2 - 131, w: 54, h: 112, id: 'lift' });
-    const shelf = p.tier > 1 ? 165 : 120;
-    stamp(art('cartaz'), right - 113, right / 2 - 173);
+    hits.push({ x: right - 48, y: right / 2 - 145, w: 48, h: 134, id: 'lift' });
     if (studio) {
-      stamp(art('painel'), left + 8, -123 - left / 2 - 36, 'board');
-      stamp(art('rack'), -48, -97, 'board');
-      stamp(art('pendente'), 49, -119);
-      stamp(art('pendente'), -104, -98);
-      stamp(art('samambaia'), right - 152, right / 2 - 208);
-    } else {
-      stamp(art('prateleira'), -shelf - 48, shelf / 2 - 154);
-      stamp(art('samambaia'), 42, -132);
+      stamp(art('painel'), left + 6, p.h * 16 - 174, 'board');
     }
-    if (p.tier > 1) stamp(art('samambaia'), -124, -115);
     if (model.edit) {
       for (let i = 0; i < p.w; i++)
         for (let j = 0; j < p.h; j++) {
@@ -374,12 +385,26 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
         }
       });
     }
+    const staffAreas: Point[] = [];
     p.staff.forEach((who, k) => {
       const active = s.company?.job?.staff === who;
-      const phase = model.reduce ? 0 : (t / 1000 + k * 3) % 16,
-        d = active ? 0 : minmax(Math.min(phase - 6, 14 - phase), 0, 1);
-      const x = Math.round(-55 + k * 55 + 32 * d),
-        y = Math.round(43 + k * 14 + 16 * d);
+      // Staff stand in clear cells, never inside a newly placed desk or the entrance.
+      const preferred = [
+        { x: 1, y: 2 },
+        { x: 4, y: 2 },
+        { x: 2, y: 5 },
+      ][k];
+      if (!preferred) return;
+      const near = (a: Point) => Math.abs(a.x - preferred.x) + Math.abs(a.y - preferred.y);
+      const free = Array.from({ length: p.w * p.h }, (_, i) => ({ x: i % p.w, y: Math.floor(i / p.w) }))
+        .sort((a, b) => near(a) - near(b))
+        .find(
+          (pt) => pt.x < p.w - 1 && walkable(p, pt) && !staffAreas.some((a) => pt.x === a.x && pt.y === a.y),
+        );
+      if (!free) return;
+      staffAreas.push(free);
+      const { x, y } = project(free);
+      const wave = !model.reduce && (t / 1000 + k * 3) % 16 < 1;
       const looks = [npc(2, 2, 0, 2, 2), npc(1, 3, 1, 1), npc(3, 1, 2, 3)];
       later(y, () => {
         shadow(x, y);
@@ -387,8 +412,8 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
           looks[['nina', 'rui', 'bia'].indexOf(who)],
           x,
           y,
-          d > 0 && d < 1 && phase > 10 ? 2 : 0,
-          active ? 'type' : d > 0 && d < 1 ? 'walk' : d === 1 ? 'wave' : 'idle',
+          0,
+          active ? 'type' : wave ? 'wave' : 'idle',
           'board',
         );
         ctx.font = 'bold 9px Nunito';
@@ -421,13 +446,19 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
   function tap(s: State, x: number, y: number) {
     const grid = unproject(x, y);
     if (model.edit) {
+      if (grid.x < 0 || grid.y < 0 || grid.x >= s.place.w || grid.y >= s.place.h) return;
       model.setEdit({ ...model.edit, ...grid });
       return;
     }
     const hit = hits
       .slice()
       .reverse()
-      .find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+      .find((b) => {
+        const dx = Math.floor(x - b.x),
+          dy = Math.floor(y - b.y);
+        if (dx < 0 || dx >= b.w || dy < 0 || dy >= b.h) return false;
+        return !b.mask || b.mask[(dy * b.w + dx) * 4 + 3] > 40;
+      });
     if (hit?.id.startsWith('person:')) {
       use(hit.id);
       return;
@@ -460,7 +491,7 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       fingers.set(e.pointerId, pt);
       if (fingers.size > 1) {
         const n = pair();
-        if (Math.abs(n - dist) > 48) {
+        if (model.state?.place.kind === 'lobby' && Math.abs(n - dist) > 48) {
           zoom = minmax(zoom + Math.sign(n - dist), -2, 2);
           dist = n;
         }
@@ -468,9 +499,11 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       }
       if (!drag && Math.hypot(pt.x - start.x, pt.y - start.y) > 7) drag = true;
       if (drag) {
+        const place = model.state?.place;
+        if (place && place.kind !== 'lobby' && innerWidth / scale >= (place.w + place.h) * 32) return;
         manual = true;
-        cent.x = minmax(cent.x + (prev.x - pt.x) / scale, -340, 340);
-        cent.y = minmax(cent.y + (prev.y - pt.y) / scale, 0, 390);
+        cent.x += (prev.x - pt.x) / scale;
+        cent.y += (prev.y - pt.y) / scale;
       }
     };
     canvas.onpointerup = (e) => {
@@ -483,7 +516,7 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       'wheel',
       (e) => {
         e.preventDefault();
-        zoom = minmax(zoom - Math.sign(e.deltaY), -2, 2);
+        if (model.state?.place.kind === 'lobby' && e.deltaY) zoom = minmax(zoom - Math.sign(e.deltaY), -1, 2);
       },
       { passive: false },
     );
@@ -526,6 +559,17 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
         1,
         5,
       );
+      const interiorScene = s && s.place.kind !== 'lobby';
+      if (interiorScene) {
+        // Lock scale to the room. A narrow display follows the actor. All gestures remain inside the floor plan.
+        const tiles = s.place.w + s.place.h;
+        const targetWidth = tiles * 32 + 38;
+        scale = Math.max(
+          innerHeight / Math.min(406, tiles * 16 + 176),
+          innerWidth / (tiles * 32 + surround * 2 - 16),
+          Math.min(innerWidth / targetWidth, innerHeight / Math.min(327, tiles * 16 + 96)),
+        );
+      }
       const w = Math.ceil(innerWidth / scale),
         h = Math.ceil(innerHeight / scale);
       if (this.surface.width !== w || this.surface.height !== h) {
@@ -538,18 +582,20 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
       ctx.fillStyle = '#ffc38e';
       ctx.fillRect(0, 0, w, h);
       const level = s?.place.tier || 0;
-      const bg = pixel('sky' + level, () => sky(1560, 1060, level));
-      ctx.drawImage(
-        bg,
-        Math.floor(780 - w / 2),
-        s?.place.kind === 'lobby' ? 45 : 0,
-        w,
-        s ? h : Math.min(h, 430),
-        0,
-        0,
-        w,
-        h,
-      );
+      if (!interiorScene) {
+        const bg = pixel('sky' + level, () => sky(1560, 1060, level));
+        ctx.drawImage(
+          bg,
+          Math.floor(780 - w / 2),
+          s?.place.kind === 'lobby' ? 45 : 0,
+          w,
+          s ? h : Math.min(h, 430),
+          0,
+          0,
+          w,
+          h,
+        );
+      }
       if (!s) {
         const factor = w >= h ? Math.min(h / 463, w / 510) : Math.min(w / 320, h / 620);
         const cx = Math.round((w >= h ? 0.64 : 0.5) * w),
@@ -602,29 +648,43 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
         : self
           ? project(self)
           : { x: 0, y: 224 };
-      const centerY = s.place.kind === 'lobby' ? minmax(Math.round(h / 2) - 103, 123, 165) : 70;
-      const home = s.place.kind !== 'lobby';
-      if (!manual) {
-        const x = minmax(at.x, -Math.max(0, 440 - w / 2), Math.max(0, 440 - w / 2));
+      const f = snap || model.reduce ? 1 : 1 - Math.exp(-dt / 100);
+      if (interiorScene) {
+        const place = s.place,
+          midX = (place.w - place.h) * 16;
+        const depth = (place.w + place.h) * 16;
+        const rangeX = Math.max(0, (depth * 2 + 26 - w) / 2);
+        const top = -113 + h / 2,
+          bottom = depth - 16 + Math.max(42, 110 / scale) - h / 2;
+        const midY = (depth - 90) / 2;
+        const limitX = (n: number) => minmax(n, midX - rangeX, midX + rangeX);
+        const limitY = (n: number) => minmax(n, Math.min(midY, top), Math.max(midY, bottom));
+        const focus = self || model.edit ? at : { x: midX, y: midY };
+        if (w >= depth * 2) manual = false;
+        if (!manual) {
+          const targetY = minmax(midY, focus.y - h / 2 + Math.max(40, 122 / scale), focus.y + h / 2 - 108);
+          cent.x += (limitX(focus.x) - cent.x) * f;
+          cent.y += (limitY(targetY) - cent.y) * f;
+        }
+        cent.x = limitX(cent.x);
+        cent.y = limitY(cent.y);
+      } else {
+        const reachX = Math.max(0, 440 - w / 2);
+        const centerY = minmax(Math.round(h / 2) - 103, 123, 165);
         const targetX =
-          home && w < 400
-            ? minmax(at.x, -s.place.h * 32 + w / 2 - 25, s.place.w * 32 - w / 2 + 25)
-            : home && w >= (s.place.w + s.place.h) * 32 + 18
-              ? (s.place.w - s.place.h) * 16
-              : w >= 560
-                ? minmax(at.x, -110, 110) * 0.2 + Math.sign(at.x) * Math.max(0, Math.abs(at.x) - w / 2 + 95)
-                : x;
+          w >= 560
+            ? minmax(at.x, -110, 110) * 0.2 + Math.sign(at.x) * Math.max(0, Math.abs(at.x) - w / 2 + 95)
+            : at.x;
         const targetY =
-          home && h > (s.place.w + s.place.h) * 16 + 154
-            ? (s.place.w + s.place.h) * 8 - 78
-            : centerY +
-              Math.max(0, at.y - (centerY + h / 2 - 76)) +
-              Math.min(0, at.y - (centerY - h / 2 + 114));
-        const f = snap || model.reduce ? 1 : 1 - Math.exp(-dt / 100);
-        cent.x += (targetX - cent.x) * f;
-        cent.y += (targetY - cent.y) * f;
-        snap = false;
+          centerY + Math.max(0, at.y - (centerY + h / 2 - 76)) + Math.min(0, at.y - (centerY - h / 2 + 114));
+        if (!manual) {
+          cent.x += (targetX - cent.x) * f;
+          cent.y += (targetY - cent.y) * f;
+        }
+        cent.x = minmax(cent.x, -reachX, reachX);
+        cent.y = minmax(cent.y, 0, 370);
       }
+      snap = false;
       offset.x = Math.round(w / 2 - cent.x);
       offset.y = Math.round(h / 2 - cent.y);
       ctx.translate(offset.x, offset.y);
@@ -670,7 +730,7 @@ export function startWorld(model: UIProps, use: (id: string) => void, notice: (m
         manual = false;
         zoom = 0;
         snap = true;
-      } else zoom = minmax(zoom + (op === 'in' ? 1 : -1), -2, 2);
+      } else if (model.state?.place.kind === 'lobby') zoom = minmax(zoom + (op === 'in' ? 1 : -1), -2, 2);
     },
     door() {
       doorAt = t;

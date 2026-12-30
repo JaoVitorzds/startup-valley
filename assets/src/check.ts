@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { spriteSheet } from './avatar.ts'
+import { fields, wardrobe, defaultLook, normalizeLook } from '../../packages/content/wardrobe.ts'
+import type { Look } from '../../packages/shared/index.ts'
 import { Pixels } from './pixels.ts'
 import { icons } from './icons.ts'
 import { furniture } from './furniture.ts'
@@ -90,30 +92,57 @@ for (let rot = 0; rot < 4; rot++) {
   assert.deepEqual(joined.data, pieces[`posto-${rot}`].data, 'Desk layers are not aligned')
 }
 let frames = 0
-for (let i = 0; i < 4; i++)
-  for (let j = 0; j < 4; j++) {
-    const look = { hair: i, skin: j, pants: j, color: (j + i) % 4, accessory: (i + j + 1) % 4, top: i }
-    const sheet = spriteSheet(look)
-    assert.equal(sheet.w, 48 * 24)
-    assert.equal(sheet.h, 80 * 4)
-    const cell = new Pixels(48, 80)
-    for (let dir = 0; dir < 4; dir++) {
-      const seen = new Set<string>()
-      for (let f = 0; f < 24; f++) {
-        cell.clear()
-        for (let y = 0; y < 80; y++) {
-          const start = (dir * 80 + y) * sheet.w + f * 48
-          cell.data.set(sheet.data.subarray(start, start + 48), y * 48)
-        }
-        const b = bounds(cell)
-        const tag = JSON.stringify({ look, dir, f })
-        assert(b.x > 0 && b.y > 0 && b.right < 47 && b.bottom < 79 && b.count > 200, tag)
-        if (f === 0) assert(b.height >= 58 && b.height <= 66 && b.bottom === 72, tag)
-        const id = Buffer.from(cell.data.buffer).toString('base64')
-        assert(!seen.has(id), `Repeated pose in ${tag}`)
-        seen.add(id)
-        frames++
+function validate(look: Look) {
+  const front = new Pixels(48, 80)
+  const sheet = spriteSheet(look)
+  assert.equal(sheet.w, 48 * 24)
+  assert.equal(sheet.h, 80 * 4)
+  const cell = new Pixels(48, 80)
+  for (let dir = 0; dir < 4; dir++) {
+    const seen = new Set<string>()
+    for (let f = 0; f < 24; f++) {
+      cell.clear()
+      for (let y = 0; y < 80; y++) {
+        const start = (dir * 80 + y) * sheet.w + f * 48
+        cell.data.set(sheet.data.subarray(start, start + 48), y * 48)
       }
+      const b = bounds(cell)
+      const tag = JSON.stringify({ look, dir, f })
+      assert(b.x > 0 && b.y > 0 && b.right < 47 && b.bottom < 79 && b.count > 200, tag)
+      if (f === 0) {
+        assert(b.height >= 58 && b.height <= 68 && b.bottom === 72, tag)
+        if (dir === 0) front.copy(cell, 0, 0)
+      }
+      const id = Buffer.from(cell.data.buffer).toString('base64')
+      assert(!seen.has(id), `Repeated pose in ${tag}`)
+      seen.add(id)
+      frames++
     }
   }
-console.log(`Arte verificada • ${n} sprites, ${frames} quadros de personagem`)
+  return Buffer.from(front.data.buffer).toString('base64')
+}
+for (let i = 0; i < 4; i++)
+  for (let j = 0; j < 4; j++) {
+    const old = { hair: i, skin: j, pants: j, color: (j + i) % 4, accessory: (i + j + 1) % 4, top: i }
+    const look = normalizeLook(old)
+    if (old.accessory === 1) assert(look.glasses === 1 && look.accessory === 3)
+    assert.equal(validate(old), validate(look))
+  }
+
+let options = 0
+for (const key of fields) {
+  const styles = new Set<string>()
+  for (const [i, option] of wardrobe[key].options.entries()) {
+    const drawn = validate({ ...defaultLook, [key]: i })
+    assert(!styles.has(drawn), 'Estilo visual repetido: ' + option.name)
+    styles.add(drawn)
+    options++
+  }
+}
+// Exercise layering with simultaneous headwear, hair, frames, sleeves and shoes.
+for (let i = 0; i < 36; i++) {
+  const look = { ...defaultLook }
+  for (const [j, key] of fields.entries()) look[key] = (i + 5 * j) % wardrobe[key].options.length
+  validate(look)
+}
+console.log(`Arte verificada • ${n} sprites, ${options} opções de aparência, ${frames} quadros de personagem`)

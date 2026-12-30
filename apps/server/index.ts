@@ -8,6 +8,7 @@ import { walkable, seat, route, goal, spawn } from '../../packages/shared/grid.t
 import { Store, publicPerson, check, describeError } from './db.ts';
 import { Game, snapshot, type Live } from './game.ts';
 import { Login } from './auth.ts';
+import { lookSchema } from './wardrobe.ts';
 
 const env = process.env;
 const port = Number(env.PORT ?? 2567);
@@ -58,6 +59,7 @@ const input = z.strictObject({
     'wave',
     'coffee',
     'profile',
+    'outfit',
     'mute',
     'block',
     'report',
@@ -90,7 +92,7 @@ const input = z.strictObject({
   y: z.int().optional(),
   text: z.string().max(180).optional(),
   choice: z.string().max(180).optional(),
-  look: z.strictObject({ skin: n, hair: n, color: n, top: n, pants: n, accessory: n }).optional(),
+  look: lookSchema.optional(),
   rot: n.optional(),
   v: z.int().optional(),
   staff: short.optional(),
@@ -108,18 +110,21 @@ type Motion = Live & {
   reset: number;
   talk: number;
   version: number;
+  tier: number;
 };
 function reset(place: Place): Motion {
   const start = spawn(place);
   const crowd = [...online.values()].filter((m) => m.room === place.id);
   const occupied = (pt: Point) => crowd.some((m) => m.pos.x === pt.x && m.pos.y === pt.y);
   let pos = start;
-  if (occupied(pos)) {
+  if (occupied(pos) || place.kind === 'home') {
     const candidates = Array.from({ length: place.w * place.h }, (_, i) => ({
       x: i % place.w,
       y: Math.floor(i / place.w),
     })).filter((p) => !occupied(p) && walkable(place, p));
-    const distance = (p: Point) => Math.abs(p.x - start.x) + Math.abs(p.y - start.y);
+    // Keep the arrival clear of furniture and place the resident in the first camera frame.
+    const focus = place.kind === 'home' ? { x: Math.floor(place.w / 2), y: Math.floor(place.h / 2) } : start;
+    const distance = (p: Point) => Math.abs(p.x - focus.x) + Math.abs(p.y - focus.y);
     pos = candidates.sort((a, b) => distance(a) - distance(b)).find((p) => route(place, start, p)) ?? start;
   }
   return {
@@ -134,6 +139,7 @@ function reset(place: Place): Motion {
     reset: 0,
     talk: 0,
     version: place.v,
+    tier: place.tier,
   };
 }
 function send(c: Client, key: string, payload: Partial<Reply> = {}) {
@@ -156,7 +162,7 @@ function emitStates() {
     }
     const place = store.places.get(user.room);
     if (!place) continue;
-    if (m.room !== user.room) {
+    if (m.room !== user.room || place.tier !== m.tier) {
       stop(m);
       online.set(id, reset(place));
     } else if (m.version !== place.v) {

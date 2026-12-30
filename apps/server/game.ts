@@ -7,8 +7,9 @@ import {
   type State,
   type Invite,
 } from '../../packages/shared/index.ts';
-import { goal, invalid } from '../../packages/shared/grid.ts';
+import { goal, invalid, expandedItem } from '../../packages/shared/grid.ts';
 import { correct } from '../../packages/content/jobs.ts';
+import { equip, purchase } from './wardrobe.ts';
 import {
   Store,
   Changeset,
@@ -86,7 +87,7 @@ export function snapshot(s: Store, id: string, room: string, online: Online, now
     .slice(0, 8)
     .map(({ name, room, variant }) => ({ name, room, variant }));
   return {
-    me: { ...publicPerson(u), wallet, linked, xp, tier, menu, muted, blocked, history },
+    me: { ...publicPerson(u), wallet, linked, owned: u.owned, xp, tier, menu, muted, blocked, history },
     place: {
       id: p.id,
       kind,
@@ -122,7 +123,7 @@ export function snapshot(s: Store, id: string, room: string, online: Online, now
     now,
   };
 }
-function clean(text: string | undefined, max: number) {
+export function clean(text: string | undefined, max: number) {
   const name = text?.trim().normalize('NFC');
   check(
     name && name.length >= 2 && name.length <= max && /^[\p{L}\p{M}\p{N} ._&'’-]+$/u.test(name),
@@ -261,14 +262,14 @@ function spend(
     message = 'Compra confirmada. O móvel está na mochila.';
   } else if (a.type === 'expand') {
     const [w, h] = (c ? economy.studio : economy.home)[p.tier].size;
-    const dx = w - p.w;
+    const positioned = p.items.filter((i) => i.x !== null).map((i) => expandedItem(i, p, w, h));
     p.w = w;
     p.h = h;
     p.tier++;
     if (c) c.tier = p.tier;
     else me.tier = p.tier;
     let lost = 0;
-    const positioned = p.items.filter((i) => i.x !== null).map((i) => ({ ...i, x: i.x! + dx, v: i.v + 1 }));
+
     p.items = p.items.filter((i) => i.x === null);
     for (const item of positioned) {
       if (invalid(p, item)) {
@@ -276,7 +277,12 @@ function spend(
         lost++;
       } else p.items.push(item);
     }
-    message = 'Novo espaço aberto! ' + lost + ' peça(s) recolhida(s).';
+    message =
+      lost === 0
+        ? 'Ampliação concluída! Seus móveis estão no lugar.'
+        : lost === 1
+          ? 'Uma peça foi guardada para liberar a passagem.'
+          : lost + ' peças foram guardadas para liberar a passagem.';
   } else if (c) {
     if (a.type === 'hire') c.staff.push(a.kind!);
     else c.staff = c.staff.filter((id) => id !== a.kind);
@@ -408,8 +414,12 @@ export class Game {
     switch (a.type) {
       case 'profile':
         me.name = clean(a.text, 18);
-        if (a.look) me.look = a.look;
+        if (a.look) me.look = equip(a.look, me.owned);
         tx.places.edit('home-' + id).name = 'Apê de ' + me.name;
+        break;
+      case 'outfit':
+        purchase(tx, me, a.kind);
+        reply.message = 'Peça adicionada ao guarda-roupa.';
         break;
       case 'travel': {
         const dest = a.id === 'home' ? 'home-' + id : a.id === 'studio' ? 'studio-' + me.company : a.id;
